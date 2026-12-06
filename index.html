@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facility Management Vendor Comparison</title>
+<style>
+  :root {
+    --nis: #2563eb;
+    --sib: #16a34a;
+    --gs:  #9333ea;
+    --ri:  #ea580c;
+    --fm:  #db2777;
+    --bg:  #f8fafc;
+    --card:#ffffff;
+    --border:#e2e8f0;
+    --text: #1e293b;
+    --muted:#64748b;
+    --header:#1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+  /* ── Top Banner ── */
+  .banner { background: var(--header); color: #fff; padding: 20px 24px; border-radius: 12px; margin-bottom: 20px; }
+  .banner h1 { font-size: 1.4rem; font-weight: 700; }
+  .banner p  { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+  .b-nis { background:var(--nis); } .b-sib { background:var(--sib); }
+  .b-gs  { background:var(--gs);  } .b-ri  { background:var(--ri); }
+  .b-fm  { background:var(--fm);  }
+
+  /* ── Section headers ── */
+  .section { margin-bottom: 28px; }
+  .section-title { font-size: 1rem; font-weight: 700; color: var(--header); border-left: 4px solid var(--nis); padding-left: 10px; margin-bottom: 14px; }
+  .section-title.green { border-left-color: var(--sib); }
+
+  /* ── Summary cards ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .card-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .card-vendor { font-size: 0.8rem; font-weight: 600; margin: 2px 0 6px; }
+  .card-amount { font-size: 1.2rem; font-weight: 700; }
+  .card-diff { font-size: 0.75rem; margin-top: 4px; }
+  .diff-up { color: #dc2626; } .diff-dn { color: #16a34a; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; min-width: 580px; }
+  th { background: var(--header); color: #fff; font-weight: 600; font-size: 0.75rem; padding: 9px 10px; text-align: right; }
+  th:first-child { text-align: left; min-width: 170px; }
+  td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  td:first-child { text-align: left; font-size: 0.8rem; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .row-total td { background: #1e293b !important; color: #fff; font-weight: 700; }
+  .row-sub  td { background: #f1f5f9 !important; font-weight: 600; font-size: 0.8rem; }
+  .row-cat  td { background: #e2e8f0 !important; font-weight: 700; font-size: 0.78rem; color: #334155; }
+  .row-emp  td { background: #fafafa !important; }
+  .col-nis  { color: var(--nis); font-weight: 600; }
+  .col-sib  { color: var(--sib); font-weight: 600; }
+  .col-gs   { color: var(--gs);  font-weight: 600; }
+  .col-ri   { color: var(--ri);  font-weight: 600; }
+  .col-fm   { color: var(--fm);  font-weight: 600; }
+  .best { background: #dcfce7 !important; font-weight: 700; }
+
+  /* ── Info box ── */
+  .info  { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.82rem; line-height: 1.6; }
+  .warn  { background: #fff7ed; border: 1px solid #fed7aa; }
+  .info strong { display: block; margin-bottom: 4px; }
+
+  /* ── Conclusion ── */
+  .conclusion { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .conclusion h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--header); }
+  .conclusion p  { font-size: 0.82rem; line-height: 1.65; margin-bottom: 10px; color: #334155; }
+  .conclusion ul { padding-left: 18px; }
+  .conclusion li { font-size: 0.82rem; line-height: 1.65; margin-bottom: 5px; color: #334155; }
+
+  /* ── Footer ── */
+  .footer { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 20px; padding: 10px; }
+
+  /* ── Print ── */
+  .print-btn { display: inline-block; background: var(--sib); color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+  @media print {
+    .print-btn { display: none; }
+    body { background: #fff; font-size: 11px; }
+    .banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section { page-break-inside: avoid; }
+    table { min-width: 100% !important; }
+    .row-total td, .row-cat td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 600px) {
+    .banner h1 { font-size: 1.1rem; }
+    .card-amount { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="banner">
+    <h1>Facility Management — Vendor Comparison</h1>
+    <p>Comparative analysis of manpower billing &amp; employee take-home across 5 vendors &bull; Data effective July 2026</p>
+    <div class="badge-row">
+      <span class="badge b-nis">NIS (Present)</span>
+      <span class="badge b-sib">S&amp;IB</span>
+      <span class="badge b-gs">GS Staffing</span>
+      <span class="badge b-ri">Royal India</span>
+      <span class="badge b-fm">Force Management</span>
+    </div>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">⬇ Download / Print as PDF</button>
+
+  <!-- ════════════════════════════════════
+       PART 1 : 8-HOUR COMPARISON
+  ════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">Part 1 — 8-Hour Comparison (All 5 Vendors)</div>
+
+    <div class="info">
+      <strong>Scope &amp; Headcount (8-Hour Shifts)</strong>
+      Security Warden (A): 18 heads &bull; Facility Supervisor (B): 3 heads &bull; Plumber (C): 2 heads &bull; Electrician (D): 3 heads &bull; Housekeeping (E): 8 heads &bull; <strong>Total: 34 heads</strong>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Total Monthly Bill</div>
+        <div class="card-vendor" style="color:var(--nis)">NIS (Baseline)</div>
+        <div class="card-amount">₹6,49,111</div>
+        <div class="card-diff">— Present vendor (8 hrs)</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Monthly Bill</div>
+        <div class="card-vendor" style="color:var(--sib)">S&amp;IB</div>
+        <div class="card-amount">₹6,83,410</div>
+        <div class="card-diff diff-up">▲ ₹34,299 &nbsp;(+5.3%)</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Monthly Bill</div>
+        <div class="card-vendor" style="color:var(--gs)">GS Staffing</div>
+        <div class="card-amount">₹7,99,286</div>
+        <div class="card-diff diff-up">▲ ₹1,50,175 &nbsp;(+23.1%)</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Monthly Bill</div>
+        <div class="card-vendor" style="color:var(--ri)">Royal India</div>
+        <div class="card-amount">₹7,45,656</div>
+        <div class="card-diff diff-up">▲ ₹96,545 &nbsp;(+14.9%)</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Monthly Bill</div>
+        <div class="card-vendor" style="color:var(--fm)">Force Mgmt</div>
+        <div class="card-amount">₹6,97,992</div>
+        <div class="card-diff diff-up">▲ ₹48,881 &nbsp;(+7.5%)</div>
+      </div>
+    </div>
+
+    <!-- Category-wise monthly billing -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Heads</th>
+            <th class="col-nis">NIS</th>
+            <th class="col-sib">S&amp;IB</th>
+            <th class="col-gs">GS Staffing</th>
+            <th class="col-ri">Royal India</th>
+            <th class="col-fm">Force Mgmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-cat"><td colspan="7">A. Security Warden (8 hrs)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td>18,315</td>
+            <td class="best">19,281</td>
+            <td>22,749</td>
+            <td>21,147</td>
+            <td>19,377</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (18 heads)</td>
+            <td>18</td>
+            <td>3,29,674</td>
+            <td class="best">3,47,055</td>
+            <td>4,09,488</td>
+            <td>3,80,637</td>
+            <td>3,48,780</td>
+          </tr>
+          <tr class="row-cat"><td colspan="7">B. Facility Supervisor (8 hrs)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td>22,111</td>
+            <td class="best">23,297</td>
+            <td>27,376</td>
+            <td>25,512</td>
+            <td>23,727</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (3 heads)</td>
+            <td>3</td>
+            <td>66,334</td>
+            <td class="best">69,892</td>
+            <td>82,127</td>
+            <td>76,537</td>
+            <td>71,182</td>
+          </tr>
+          <tr class="row-cat"><td colspan="7">C. Plumber (8 hrs)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td class="best">20,123</td>
+            <td>21,184</td>
+            <td>21,869</td>
+            <td>21,821</td>
+            <td>24,909</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (2 heads)</td>
+            <td>2</td>
+            <td class="best">40,247</td>
+            <td>42,367</td>
+            <td>43,737</td>
+            <td>43,641</td>
+            <td>49,817</td>
+          </tr>
+          <tr class="row-cat"><td colspan="7">D. Electrician (8 hrs)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td class="best">22,111</td>
+            <td>23,271</td>
+            <td>27,457</td>
+            <td>25,530</td>
+            <td>23,687</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (3 heads)</td>
+            <td>3</td>
+            <td class="best">66,334</td>
+            <td>69,812</td>
+            <td>82,370</td>
+            <td>76,591</td>
+            <td>71,060</td>
+          </tr>
+          <tr class="row-cat"><td colspan="7">E. Housekeeping (8 hrs)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td class="best">18,315</td>
+            <td>19,285</td>
+            <td>22,695</td>
+            <td>21,031</td>
+            <td>19,644</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (8 heads)</td>
+            <td>8</td>
+            <td class="best">1,46,522</td>
+            <td>1,54,283</td>
+            <td>1,81,564</td>
+            <td>1,68,250</td>
+            <td>1,57,153</td>
+          </tr>
+          <tr class="row-total">
+            <td>TOTAL MONTHLY BILL</td>
+            <td>34</td>
+            <td>6,49,111</td>
+            <td class="best">6,83,410</td>
+            <td>7,99,286</td>
+            <td>7,45,656</td>
+            <td>6,97,992</td>
+          </tr>
+          <tr>
+            <td>Difference vs NIS</td>
+            <td>—</td>
+            <td style="color:var(--muted)">Baseline</td>
+            <td class="diff-up">+34,299</td>
+            <td class="diff-up">+1,50,175</td>
+            <td class="diff-up">+96,545</td>
+            <td class="diff-up">+48,881</td>
+          </tr>
+          <tr>
+            <td>% Difference</td>
+            <td>—</td>
+            <td style="color:var(--muted)">0%</td>
+            <td class="diff-up">+5.3%</td>
+            <td class="diff-up">+23.1%</td>
+            <td class="diff-up">+14.9%</td>
+            <td class="diff-up">+7.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Per-head cost breakdown table (8hr) -->
+    <div class="section-title" style="margin-top:20px">Detailed Per-Head Cost Build-Up — 8 Hours</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th class="col-nis">NIS</th>
+            <th class="col-sib">S&amp;IB</th>
+            <th class="col-gs">GS Staffing</th>
+            <th class="col-ri">Royal India</th>
+            <th class="col-fm">Force Mgmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-cat"><td colspan="6">A. Security Warden — Employee Earnings</td></tr>
+          <tr><td>Basic Wages (Jul-26)</td><td>10,558</td><td>10,556</td><td>10,558</td><td>10,558</td><td>10,558</td></tr>
+          <tr><td>HRA</td><td>—</td><td>528</td><td>3,342</td><td>2,112</td><td>528</td></tr>
+          <tr><td>Special Allowance (Extra Hrs)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>National Holiday</td><td>—</td><td>102</td><td>102</td><td>102</td><td>111</td></tr>
+          <tr><td>Leave (24 days/yr)</td><td>914</td><td>812</td><td>812</td><td>812</td><td>812</td></tr>
+          <tr><td>Bonus @8.33%</td><td>879</td><td>—</td><td>879</td><td>879</td><td>879</td></tr>
+          <tr class="row-sub"><td>Gross Wages</td><td>12,351</td><td>11,997</td><td>15,693</td><td>14,464</td><td>12,888</td></tr>
+          <tr class="row-cat"><td colspan="6">A. Security Warden — Employer Cost</td></tr>
+          <tr><td>PF — Employer @13%</td><td>1,373</td><td>1,372</td><td>1,373</td><td>1,373</td><td>1,373</td></tr>
+          <tr><td>ESIC — Employer @3.25%</td><td>401</td><td>390</td><td>510</td><td>470</td><td>419</td></tr>
+          <tr><td>Bonus (Employer share)</td><td>—</td><td>879</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Gratuity @4.81%</td><td>508</td><td>508</td><td>508</td><td>508</td><td>508</td></tr>
+          <tr><td>Uniform</td><td>200</td><td>250</td><td>300</td><td>200</td><td>400</td></tr>
+          <tr><td>LWF</td><td>5</td><td>5</td><td>6</td><td>6</td><td>5</td></tr>
+          <tr><td>Reliever @17%</td><td>2,522</td><td>2,618</td><td>3,126</td><td>2,893</td><td>2,651</td></tr>
+          <tr><td>Service Charges</td><td>955</td><td>1,261</td><td>1,233</td><td>1,233</td><td>1,133</td></tr>
+          <tr class="row-sub"><td>Gross Bill / Head / Month</td><td>18,315</td><td class="best">19,281</td><td>22,749</td><td>21,147</td><td>19,377</td></tr>
+
+          <tr class="row-cat"><td colspan="6">B. Facility Supervisor — Employee Earnings</td></tr>
+          <tr><td>Basic Wages</td><td>12,777</td><td>12,777</td><td>12,773</td><td>12,773</td><td>12,777</td></tr>
+          <tr><td>HRA</td><td>—</td><td>639</td><td>4,043</td><td>2,555</td><td>639</td></tr>
+          <tr><td>National Holiday</td><td>—</td><td>112</td><td>123</td><td>123</td><td>139</td></tr>
+          <tr><td>Leave</td><td>1,106</td><td>982</td><td>737</td><td>737</td><td>1,109</td></tr>
+          <tr><td>Bonus @8.33%</td><td>1,064</td><td>—</td><td>1,064</td><td>1,064</td><td>1,064</td></tr>
+          <tr class="row-sub"><td>Gross Wages</td><td>14,947</td><td>14,510</td><td>18,740</td><td>17,252</td><td>15,728</td></tr>
+          <tr class="row-sub"><td>Gross Bill / Head / Month</td><td>22,111</td><td class="best">23,297</td><td>27,376</td><td>25,512</td><td>23,727</td></tr>
+
+          <tr class="row-cat"><td colspan="6">C. Plumber — Employee Earnings</td></tr>
+          <tr><td>Basic Wages</td><td>11,615</td><td>11,615</td><td>12,773</td><td>12,773</td><td>12,777</td></tr>
+          <tr><td>HRA</td><td>—</td><td>581</td><td>3,193</td><td>2,555</td><td>639</td></tr>
+          <tr><td>Gross Wages</td><td>13,588</td><td>13,201</td><td>17,890</td><td>17,252</td><td>16,728</td></tr>
+          <tr class="row-sub"><td>Gross Bill / Head / Month</td><td class="best">20,123</td><td>21,184</td><td>21,869</td><td>21,821</td><td>24,909</td></tr>
+
+          <tr class="row-cat"><td colspan="6">D. Electrician — Employee Earnings</td></tr>
+          <tr><td>Basic Wages</td><td>12,777</td><td>12,777</td><td>12,773</td><td>12,773</td><td>12,777</td></tr>
+          <tr><td>HRA</td><td>—</td><td>639</td><td>4,045</td><td>2,555</td><td>639</td></tr>
+          <tr><td>Gross Wages</td><td>14,947</td><td>14,522</td><td>18,742</td><td>17,252</td><td>15,728</td></tr>
+          <tr class="row-sub"><td>Gross Bill / Head / Month</td><td class="best">22,111</td><td>23,271</td><td>27,457</td><td>25,530</td><td>23,687</td></tr>
+
+          <tr class="row-cat"><td colspan="6">E. Housekeeping — Employee Earnings</td></tr>
+          <tr><td>Basic Wages</td><td>10,558</td><td>10,558</td><td>10,558</td><td>10,558</td><td>10,558</td></tr>
+          <tr><td>HRA</td><td>—</td><td>528</td><td>3,342</td><td>2,112</td><td>528</td></tr>
+          <tr><td>Gross Wages</td><td>12,351</td><td>12,000</td><td>15,490</td><td>14,260</td><td>12,967</td></tr>
+          <tr class="row-sub"><td>Gross Bill / Head / Month</td><td class="best">18,315</td><td>19,285</td><td>22,695</td><td>21,031</td><td>19,644</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Employee take-home 8hr -->
+    <div class="section-title" style="margin-top:20px">Employee Take-Home &amp; Gross Salary — 8 Hours (per employee / month)</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Item</th>
+            <th class="col-nis">NIS</th>
+            <th class="col-sib">S&amp;IB</th>
+            <th class="col-gs">GS Staffing</th>
+            <th class="col-ri">Royal India</th>
+            <th class="col-fm">Force Mgmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-cat"><td colspan="7">A. Security Warden</td></tr>
+          <tr><td></td><td>Gross Wages</td><td>12,351</td><td>11,997</td><td>15,693</td><td>14,464</td><td>12,888</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,267</td><td>1,267</td><td>1,267</td><td>1,267</td><td>1,267</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>93</td><td>83</td><td>104</td><td>95</td><td>83</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td>10,992</td><td>10,647</td><td>14,322</td><td>13,102</td><td>11,538</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>—</td><td>879</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td>10,992</td><td class="best">11,526</td><td>14,322</td><td>13,102</td><td>11,538</td></tr>
+
+          <tr class="row-cat"><td colspan="7">B. Facility Supervisor</td></tr>
+          <tr><td></td><td>Gross Wages</td><td>14,947</td><td>14,510</td><td>18,740</td><td>17,252</td><td>15,728</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,533</td><td>1,393</td><td>1,533</td><td>1,533</td><td>1,533</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>96</td><td>113</td><td>127</td><td>129</td><td>125</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td>13,318</td><td>13,004</td><td>17,080</td><td>15,590</td><td>14,070</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>—</td><td>1,064</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td>13,318</td><td class="best">14,068</td><td>17,080</td><td>15,590</td><td>14,070</td></tr>
+
+          <tr class="row-cat"><td colspan="7">C. Plumber</td></tr>
+          <tr><td></td><td>Gross Wages</td><td>13,588</td><td>13,201</td><td>17,890</td><td>17,252</td><td>16,728</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,394</td><td>1,394</td><td>1,533</td><td>1,533</td><td>1,533</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>102</td><td>99</td><td>134</td><td>129</td><td>125</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td>12,092</td><td>11,708</td><td>16,223</td><td>15,590</td><td>15,070</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>—</td><td>968</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td>12,092</td><td class="best">12,675</td><td>16,223</td><td>15,590</td><td>15,070</td></tr>
+
+          <tr class="row-cat"><td colspan="7">D. Electrician</td></tr>
+          <tr><td></td><td>Gross Wages</td><td>14,947</td><td>14,522</td><td>18,742</td><td>17,252</td><td>15,728</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,533</td><td>1,533</td><td>1,533</td><td>1,533</td><td>1,533</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>112</td><td>109</td><td>126</td><td>115</td><td>118</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td>13,302</td><td>12,880</td><td>17,083</td><td>15,604</td><td>14,077</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>—</td><td>1,064</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td>13,302</td><td class="best">13,944</td><td>17,083</td><td>15,604</td><td>14,077</td></tr>
+
+          <tr class="row-cat"><td colspan="7">E. Housekeeping</td></tr>
+          <tr><td></td><td>Gross Wages</td><td>12,351</td><td>12,000</td><td>15,490</td><td>14,260</td><td>12,967</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,267</td><td>1,267</td><td>1,267</td><td>1,267</td><td>1,267</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>93</td><td>90</td><td>116</td><td>107</td><td>97</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td>10,992</td><td>10,643</td><td>14,107</td><td>12,887</td><td>11,603</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>—</td><td>879</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td>10,992</td><td class="best">11,522</td><td>14,107</td><td>12,887</td><td>11,603</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       PART 2 : 12-HOUR COMPARISON
+  ════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title green">Part 2 — 12-Hour Comparison (New 4 Vendors: Security &amp; Facility Supervisors)</div>
+
+    <div class="info warn">
+      <strong>Key Adjustment: Security Warden headcount increased to 7 per shift for 12-hour mode</strong>
+      Under 8-hour shifts: 3 shifts × 6 wardens = <strong>18 heads</strong>.
+      Under 12-hour shifts: 2 shifts × 7 wardens = <strong>14 heads</strong> (as requested — 1 extra per shift for safety coverage).
+      Facility Supervisor: 2 shifts × 1 = <strong>2 heads</strong>.
+      Plumber, Electrician, Housekeeping remain on 8-hour rates (no 12-hour quotes available for these categories).
+      NIS is 8-hour only and is therefore shown only in Part 1.
+    </div>
+
+    <!-- Summary cards 12hr -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Reference (8hr)</div>
+        <div class="card-vendor" style="color:var(--nis)">NIS (8-Hour)</div>
+        <div class="card-amount">₹6,49,111</div>
+        <div class="card-diff">— Present vendor baseline</div>
+      </div>
+      <div class="card">
+        <div class="card-label">12-Hr Total</div>
+        <div class="card-vendor" style="color:var(--sib)">S&amp;IB</div>
+        <div class="card-amount">₹6,75,208</div>
+        <div class="card-diff diff-up">▲ ₹26,097 vs NIS (+4.0%)</div>
+      </div>
+      <div class="card">
+        <div class="card-label">12-Hr Total</div>
+        <div class="card-vendor" style="color:var(--gs)">GS Staffing</div>
+        <div class="card-amount">₹7,92,047</div>
+        <div class="card-diff diff-up">▲ ₹1,42,936 vs NIS (+22.0%)</div>
+      </div>
+      <div class="card">
+        <div class="card-label">12-Hr Total †</div>
+        <div class="card-vendor" style="color:var(--ri)">Royal India</div>
+        <div class="card-amount">₹7,68,912</div>
+        <div class="card-diff diff-up">▲ ₹1,19,801 vs NIS (+18.5%) †</div>
+      </div>
+      <div class="card">
+        <div class="card-label">12-Hr Total</div>
+        <div class="card-vendor" style="color:var(--fm)">Force Mgmt</div>
+        <div class="card-amount">₹7,09,716</div>
+        <div class="card-diff diff-up">▲ ₹60,605 vs NIS (+9.3%)</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Heads</th>
+            <th class="col-sib">S&amp;IB (12hr)</th>
+            <th class="col-gs">GS Staffing (12hr)</th>
+            <th class="col-ri">Royal India (12hr)</th>
+            <th class="col-fm">Force Mgmt (12hr)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-cat"><td colspan="6">A. Security Warden (12 hrs, 7 per shift)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td class="best">24,899</td>
+            <td>29,508</td>
+            <td>28,850</td>
+            <td>26,185</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (14 heads)</td>
+            <td>14</td>
+            <td class="best">3,48,590</td>
+            <td>4,13,112</td>
+            <td>4,03,893</td>
+            <td>3,66,595</td>
+          </tr>
+          <tr><td>vs NIS Security (8hr) ₹3,29,674</td><td>—</td><td class="diff-up">+18,916</td><td class="diff-up">+83,438</td><td class="diff-up">+74,219</td><td class="diff-up">+36,921</td></tr>
+
+          <tr class="row-cat"><td colspan="6">B. Facility Supervisor (12 hrs)</td></tr>
+          <tr>
+            <td>Bill per Head / Month</td>
+            <td>—</td>
+            <td class="best">30,078</td>
+            <td>35,632</td>
+            <td>— (data N/A) †</td>
+            <td>32,546</td>
+          </tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (2 heads)</td>
+            <td>2</td>
+            <td class="best">60,156</td>
+            <td>71,264</td>
+            <td>76,537 †</td>
+            <td>65,091</td>
+          </tr>
+
+          <tr class="row-cat"><td colspan="6">C. Plumber (8 hrs — no 12hr quote)</td></tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (2 heads)</td>
+            <td>2</td>
+            <td class="best">42,367</td>
+            <td>43,737</td>
+            <td>43,641</td>
+            <td>49,817</td>
+          </tr>
+
+          <tr class="row-cat"><td colspan="6">D. Electrician (8 hrs — no 12hr quote)</td></tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (3 heads)</td>
+            <td>3</td>
+            <td class="best">69,812</td>
+            <td>82,370</td>
+            <td>76,591</td>
+            <td>71,060</td>
+          </tr>
+
+          <tr class="row-cat"><td colspan="6">E. Housekeeping (8 hrs — no 12hr quote)</td></tr>
+          <tr class="row-sub">
+            <td>Monthly Bill (8 heads)</td>
+            <td>8</td>
+            <td class="best">1,54,283</td>
+            <td>1,81,564</td>
+            <td>1,68,250</td>
+            <td>1,57,153</td>
+          </tr>
+
+          <tr class="row-total">
+            <td>TOTAL (12hr Sec &amp; Sup + 8hr rest)</td>
+            <td>29</td>
+            <td class="best">6,75,208</td>
+            <td>7,92,047</td>
+            <td>7,68,912 †</td>
+            <td>7,09,716</td>
+          </tr>
+          <tr>
+            <td>vs NIS 8hr (₹6,49,111)</td>
+            <td>—</td>
+            <td class="diff-up">+26,097 (+4.0%)</td>
+            <td class="diff-up">+1,42,936 (+22.0%)</td>
+            <td class="diff-up">+1,19,801 (+18.5%) †</td>
+            <td class="diff-up">+60,605 (+9.3%)</td>
+          </tr>
+          <tr>
+            <td>vs Own 8hr Bill</td>
+            <td>—</td>
+            <td class="diff-dn">▼ 8,202 savings</td>
+            <td class="diff-dn">▼ 7,239 savings</td>
+            <td style="color:var(--muted)">≈ comparable</td>
+            <td class="diff-up">▲ 11,725 extra</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.76rem;color:var(--muted);margin-bottom:16px">† Royal India did not submit a 12-hour rate for Facility Supervisor. Their 8-hour Facility Supervisor bill (₹76,537 for 3 heads) is used in total; actual 12-hour total may differ.</p>
+
+    <!-- Employee take-home 12hr -->
+    <div class="section-title" style="margin-top:20px">Employee Take-Home &amp; Gross Salary — 12-Hour Shifts (Sec. Warden &amp; Fac. Supervisor)</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Item</th>
+            <th class="col-sib">S&amp;IB</th>
+            <th class="col-gs">GS Staffing</th>
+            <th class="col-ri">Royal India</th>
+            <th class="col-fm">Force Mgmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-cat"><td colspan="6">A. Security Warden (12-Hour Shift)</td></tr>
+          <tr><td></td><td>Basic Wages</td><td>10,556</td><td>10,558</td><td>10,558</td><td>10,558</td></tr>
+          <tr><td></td><td>HRA</td><td>528</td><td>3,342</td><td>2,112</td><td>528</td></tr>
+          <tr><td></td><td>Special Allowance (Extra 4 hrs)</td><td>4,347</td><td>5,279</td><td>6,057</td><td>5,279</td></tr>
+          <tr><td></td><td>National Holiday</td><td>102</td><td>102</td><td>102</td><td>157</td></tr>
+          <tr><td></td><td>Leave (24 days)</td><td>812</td><td>812</td><td>812</td><td>812</td></tr>
+          <tr><td></td><td>Bonus @8.33%</td><td>—</td><td>879</td><td>879</td><td>879</td></tr>
+          <tr class="row-sub"><td></td><td>Gross Wages</td><td>16,344</td><td>20,972</td><td>20,521</td><td>18,213</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,267</td><td>1,267</td><td>1,267</td><td>1,267</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>116</td><td>144</td><td>140</td><td>123</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td class="best">14,961</td><td>19,561</td><td>19,113</td><td>16,823</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>879</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td class="best">15,840</td><td>19,561</td><td>19,113</td><td>16,823</td></tr>
+
+          <tr class="row-cat"><td colspan="6">B. Facility Supervisor (12-Hour Shift)</td></tr>
+          <tr><td></td><td>Basic Wages</td><td>12,777</td><td>12,773</td><td>—</td><td>12,777</td></tr>
+          <tr><td></td><td>HRA</td><td>639</td><td>4,043</td><td>—</td><td>639</td></tr>
+          <tr><td></td><td>Special Allowance (Extra 4 hrs)</td><td>5,261</td><td>6,387</td><td>—</td><td>6,389</td></tr>
+          <tr class="row-sub"><td></td><td>Gross Wages</td><td>19,771</td><td>25,127</td><td>—</td><td>22,582</td></tr>
+          <tr><td></td><td>Less PF @12%</td><td>1,393</td><td>1,533</td><td>—</td><td>1,533</td></tr>
+          <tr><td></td><td>Less ESIC @0.75%</td><td>144</td><td>175</td><td>—</td><td>125</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home Salary</td><td class="best">18,234</td><td>23,419</td><td>—</td><td>20,924</td></tr>
+          <tr class="row-emp"><td></td><td>+ Annual Bonus (÷12)</td><td>1,064</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr class="row-sub"><td></td><td>Take-Home incl. Bonus</td><td class="best">19,298</td><td>23,419</td><td>—</td><td>20,924</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       8hr vs 12hr SAVINGS SUMMARY
+  ════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title green">Savings: 12-Hour vs 8-Hour (Security + Facility Supervisor Only)</div>
+
+    <div class="info">
+      <strong>How 12-hour shifts reduce headcount cost</strong>
+      Switching to 12-hour shifts means 2 shifts per day instead of 3. For Security Wardens this reduces heads from 18 to 14 (with the 7-per-shift requirement). For Facility Supervisors from 3 to 2. Even though each person earns more (via special allowance for extra hours), the lower headcount and reduced reliever costs produce a net saving.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="col-sib">S&amp;IB</th>
+            <th class="col-gs">GS Staffing</th>
+            <th class="col-ri">Royal India</th>
+            <th class="col-fm">Force Mgmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-cat"><td colspan="5">Security Warden Monthly Bill</td></tr>
+          <tr><td>8-Hour (18 heads)</td><td>3,47,055</td><td>4,09,488</td><td>3,80,637</td><td>3,48,780</td></tr>
+          <tr><td>12-Hour (14 heads)</td><td>3,48,590</td><td>4,13,112</td><td>4,03,893</td><td>3,66,595</td></tr>
+          <tr><td>12-Hour (12 heads — original)</td><td>2,98,791</td><td>3,54,095</td><td>3,46,194</td><td>3,14,225</td></tr>
+          <tr class="row-sub"><td>Saving (14 heads vs 8hr)</td><td class="diff-up">+1,535 extra</td><td class="diff-up">+3,624 extra</td><td class="diff-up">+23,256 extra</td><td class="diff-up">+17,815 extra</td></tr>
+          <tr class="row-sub"><td>Saving (12 heads vs 8hr)</td><td class="diff-dn">▼ 48,264</td><td class="diff-dn">▼ 55,393</td><td class="diff-dn">▼ 34,443</td><td class="diff-dn">▼ 34,555</td></tr>
+
+          <tr class="row-cat"><td colspan="5">Facility Supervisor Monthly Bill</td></tr>
+          <tr><td>8-Hour (3 heads)</td><td>69,892</td><td>82,127</td><td>76,537</td><td>71,182</td></tr>
+          <tr><td>12-Hour (2 heads)</td><td>60,156</td><td>71,264</td><td>— (N/A)</td><td>65,091</td></tr>
+          <tr class="row-sub"><td>Saving (12hr vs 8hr)</td><td class="diff-dn">▼ 9,736</td><td class="diff-dn">▼ 10,863</td><td style="color:var(--muted)">N/A</td><td class="diff-dn">▼ 6,091</td></tr>
+
+          <tr class="row-cat"><td colspan="5">Combined Saving — Sec. + Supervisor (12hr vs 8hr)</td></tr>
+          <tr class="row-total"><td>14-head security scenario</td>
+            <td class="diff-dn">▼ 8,201</td>
+            <td class="diff-dn">▼ 7,239</td>
+            <td style="color:#fff">+23,256 (Sec.) / N/A (Sup.)</td>
+            <td class="diff-up">+11,724 extra cost</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.76rem;color:var(--muted);margin-bottom:16px">S&amp;IB and GS Staffing show net savings even with 7-per-shift (14 heads). Force Management costs slightly more in 12hr mode with 14 heads compared to its own 8hr quote.</p>
+  </div>
+
+  <!-- ════════════════════════════════════
+       SOURCES OF DIFFERENCE
+  ════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">Why Do Bills Differ? — Root-Cause Analysis</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th class="col-nis">NIS</th>
+            <th class="col-sib">S&amp;IB</th>
+            <th class="col-gs">GS Staffing</th>
+            <th class="col-ri">Royal India</th>
+            <th class="col-fm">Force Mgmt</th>
+            <th>Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>HRA (Security Warden)</td>
+            <td style="color:#dc2626">None paid</td>
+            <td>₹528 (5%)</td>
+            <td>₹3,342 (high)</td>
+            <td>₹2,112 (mid)</td>
+            <td>₹528 (5%)</td>
+            <td>Biggest driver: GS pays 6× more HRA than NIS; mandatory min 5%</td>
+          </tr>
+          <tr>
+            <td>Bonus Treatment</td>
+            <td>Included in monthly</td>
+            <td>Paid annually (₹879/mth equiv.)</td>
+            <td>Monthly</td>
+            <td>Monthly</td>
+            <td>Monthly</td>
+            <td>S&amp;IB's bonus is deferred, reducing monthly outflow but same annual cost</td>
+          </tr>
+          <tr>
+            <td>Service Charge Rate</td>
+            <td>Flat ₹955</td>
+            <td>7% on CTC</td>
+            <td>Flat rates</td>
+            <td>Flat rates</td>
+            <td>Flat rates</td>
+            <td>S&amp;IB's 7% rate stays proportional; flat rates can be higher or lower</td>
+          </tr>
+          <tr>
+            <td>Reliever Charges</td>
+            <td>17% on cost</td>
+            <td>17% on cost</td>
+            <td>17% on cost</td>
+            <td>17% on cost</td>
+            <td>17% on cost</td>
+            <td>Standardised across all vendors for fair comparison</td>
+          </tr>
+          <tr>
+            <td>Special Allowance (12hr)</td>
+            <td>N/A</td>
+            <td>₹4,347</td>
+            <td>₹5,279</td>
+            <td>₹6,057</td>
+            <td>₹5,279</td>
+            <td>Compensates the extra 4 hours; GS/Royal higher, pushes up per-head cost</td>
+          </tr>
+          <tr>
+            <td>Gratuity</td>
+            <td>Included</td>
+            <td>Included</td>
+            <td>Explicitly added</td>
+            <td>Included</td>
+            <td>Included</td>
+            <td>GS explicitly shows gratuity which others may embed; comparable total</td>
+          </tr>
+          <tr>
+            <td>National Holiday Provision</td>
+            <td>None (₹0)</td>
+            <td>₹102–122</td>
+            <td>₹102–135</td>
+            <td>₹102–135</td>
+            <td>₹111–157</td>
+            <td>NIS does not provision for national holidays — a hidden cost risk</td>
+          </tr>
+          <tr>
+            <td>Uniform Allowance</td>
+            <td>₹200</td>
+            <td>₹250</td>
+            <td>₹300</td>
+            <td>₹200–300</td>
+            <td>₹400</td>
+            <td>Force Management has highest uniform cost across all categories</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       CONCLUSION
+  ════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title">Conclusion &amp; Recommendation</div>
+    <div class="conclusion">
+      <h3>8-Hour Scenario — All 5 Vendors</h3>
+      <ul>
+        <li><strong>S&amp;IB is the lowest-cost new vendor at ₹6,83,410/month</strong> — only ₹34,299 (5.3%) above the present NIS contract of ₹6,49,111.</li>
+        <li>The gap with NIS is primarily due to <strong>HRA inclusion</strong>: NIS does not pay HRA at all, which is legally payable at a minimum 5% of basic wages. S&amp;IB correctly includes ₹528 HRA per security warden. This extra ₹528 × 18 heads × 12 months ≈ ₹1.14 lakh per year is an obligation NIS is currently avoiding, exposing the facility to compliance risk.</li>
+        <li>GS Staffing quotes significantly higher HRA (₹3,342 for security vs ₹528 for S&amp;IB), which is the single largest reason its total bill (₹7,99,286) is 23% above NIS.</li>
+        <li>Force Management (₹6,97,992, +7.5%) and Royal India (₹7,45,656, +14.9%) sit between S&amp;IB and GS Staffing.</li>
+      </ul>
+
+      <h3 style="margin-top:14px">12-Hour Scenario — New 4 Vendors</h3>
+      <ul>
+        <li>With <strong>7 security wardens per shift (14 heads total) under 12-hour arrangement, S&amp;IB's total comes to ₹6,75,208</strong> — just ₹26,097 (4.0%) above the NIS baseline and in fact ₹8,202 cheaper than S&amp;IB's own 8-hour quote.</li>
+        <li>GS Staffing saves ₹7,239/month vs its own 8-hour offer but remains expensive overall.</li>
+        <li>Force Management costs ₹11,725 more in the 12-hour scenario (with 14 security heads) compared to its 8-hour bid, because its special allowance for 12-hour security (₹5,279) is high and the savings from fewer heads are more than offset.</li>
+        <li>Royal India did not submit a 12-hour rate for Facility Supervisors, making a complete 12-hour comparison impossible for them.</li>
+      </ul>
+
+      <h3 style="margin-top:14px">Employee Take-Home — Key Observations</h3>
+      <ul>
+        <li><strong>S&amp;IB gives the lowest take-home in absolute terms</strong> (₹10,647 for security on 8hr vs NIS ₹10,992), but includes a deferred annual bonus (₹879/month equivalent) bringing effective take-home to ₹11,526, marginally above NIS.</li>
+        <li>Under <strong>12-hour shifts, a security warden with S&amp;IB takes home ₹15,840</strong> — a 44% improvement over 8hr — because of the special allowance for the extra 4 hours worked.</li>
+        <li>GS Staffing provides the highest take-home across all categories (₹14,322 for security on 8hr; ₹19,561 on 12hr), which may be a retention advantage, though it comes at a higher billing cost to the facility.</li>
+      </ul>
+
+      <h3 style="margin-top:14px">Overall Recommendation</h3>
+      <p>
+        <strong>S&amp;IB is the best-value option in both scenarios.</strong> On 8-hour shifts it is the cheapest among the new vendors by a clear margin, and on 12-hour shifts it becomes even more competitive — bringing the incremental cost over the present NIS contract down to just 4%. The transition would also bring the facility into HRA and national holiday compliance, reducing statutory risk. For a full switch to 12-hour security and supervisor shifts, the monthly savings versus S&amp;IB's own 8-hour quote is ₹8,201, and versus NIS the additional cost is only ₹26,097 — a small price for compliance and better coverage (7 wardens per shift vs 6).
+      </p>
+      <p>
+        If budget is the sole criterion and 8-hour shifts are retained, S&amp;IB at ₹6,83,410 is recommended. If improving employee take-home and security coverage strength are priorities, the 12-hour arrangement with S&amp;IB at ₹6,75,208 is the better long-term choice.
+      </p>
+    </div>
+  </div>
+
+  <div class="footer">
+    All amounts in ₹ per month. Figures computed from vendor-submitted cost sheets, normalised with 17% reliever charges and 7% (or quoted) service charges. Applicable GST @18% not included. Data effective July 2026.
+  </div>
+
+</div>
+</body>
+</html>
